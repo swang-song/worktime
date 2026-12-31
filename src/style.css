@@ -1,0 +1,807 @@
+:root {
+  --green-working: #00c853;
+  --grey-resting: #78909c;
+  --brand: #1b5e20;
+
+  --bg: #0f1214;
+  --surface: #1a1f22;
+  --surface-2: #232a2e;
+  --text: #eceff1;
+  --text-dim: #9aa5ab;
+  --border: #2c343a;
+  --link: #66bb6a;
+  --range: #1f5a35;
+  --range-end: #66bb6a;
+  --range-end-text: #0f1214;
+  --danger: #ef5350;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f6f7;
+    --surface: #ffffff;
+    --surface-2: #eceff1;
+    --text: #1a2226;
+    --text-dim: #607079;
+    --border: #d8dee2;
+    --link: #2e7d32;
+    --range: #b7e4c0;
+    --range-end: #1b5e20;
+    --range-end-text: #ffffff;
+    --danger: #c62828;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Lets views hide a block with the `hidden` attribute even when its class sets `display`. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.screen {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* --- header --- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+}
+.app-title {
+  font-size: 20px;
+  font-weight: 700;
+  flex: 1;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.icon-btn:active {
+  background: var(--surface-2);
+}
+
+/* --- today block --- */
+.today-block {
+  text-align: center;
+  padding: 24px 16px 8px;
+}
+.today-label {
+  color: var(--text-dim);
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+.today-amount {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.today-hours {
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+/* --- cycle cards: full-width rows stacked vertically (matches Android) --- */
+.cycles {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+.cycle-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+}
+.cycle-card:active {
+  background: var(--surface-2);
+}
+.cycle-left {
+  flex: 1;
+  min-width: 0;
+}
+.cycle-label {
+  font-size: 16px;
+  font-weight: 700;
+}
+.cycle-range {
+  font-size: 13px;
+  margin-top: 2px;
+  color: var(--text-dim);
+}
+.cycle-amount {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cycle-amount.link {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* --- toggle --- */
+.toggle-block {
+  padding: 16px 16px 28px;
+  text-align: center;
+}
+.lock-label {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 10px;
+  min-height: 18px;
+  visibility: hidden;
+}
+.toggle-btn {
+  width: 100%;
+  height: 92px;
+  border: none;
+  border-radius: 20px;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.toggle-btn.working {
+  background: var(--green-working);
+}
+.toggle-btn.resting {
+  background: var(--grey-resting);
+}
+.toggle-btn:active {
+  filter: brightness(0.92);
+}
+
+/* --- cycle detail list --- */
+.list {
+  flex: 1;
+  padding: 4px 16px 90px;
+}
+.empty {
+  text-align: center;
+  color: var(--text-dim);
+  padding: 48px 0;
+}
+.day-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 4px 6px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.day-name {
+  font-weight: 700;
+}
+.day-mult {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.day-mult.overridden {
+  color: var(--link);
+  font-weight: 700;
+}
+.day-summary {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.shift-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.shift-row:active {
+  background: var(--surface-2);
+}
+.shift-times {
+  font-variant-numeric: tabular-nums;
+}
+.shift-hours {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.total-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fab {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* --- forms --- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.form.padded {
+  padding: 16px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label,
+.section-label {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.section-label {
+  font-weight: 700;
+}
+.hint {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: -6px;
+}
+.hint.flush {
+  margin-top: 0;
+}
+.text-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 16px;
+  color: var(--text);
+}
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.primary-btn,
+.secondary-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+.primary-btn {
+  background: var(--brand);
+  color: #fff;
+  border: none;
+}
+.secondary-btn {
+  background: var(--surface);
+  color: var(--text);
+}
+.secondary-btn:active,
+.primary-btn:active {
+  filter: brightness(0.95);
+}
+
+/* --- settings: a row that opens another page, or holds a checkbox --- */
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 8px 14px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-row:active {
+  background: var(--surface-2);
+}
+.nav-row-label {
+  flex: 1;
+  font-weight: 700;
+}
+.nav-row-value,
+.nav-row svg {
+  color: var(--text-dim);
+}
+.nav-row svg {
+  flex: none;
+}
+
+.nav-row input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 4px;
+  accent-color: var(--green-working);
+}
+
+/* --- pay cycle page --- */
+.chips {
+  display: flex;
+  gap: 8px;
+}
+/* The lengths share one box that slides between two arrows; Custom stands on its own beside it. */
+.slider {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.slide {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.slide-back svg {
+  transform: scaleX(-1);
+}
+/* Nothing more on that side. */
+.slider:not(.more-before) .slide-back,
+.slider:not(.more-after) .slide-on {
+  opacity: 0.25;
+  cursor: default;
+}
+.chip-strip {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chip-strip::-webkit-scrollbar {
+  display: none;
+}
+.more-after .chip-strip {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 24px);
+  mask-image: linear-gradient(to left, transparent, #000 24px);
+}
+.more-before .chip-strip {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px);
+  mask-image: linear-gradient(to right, transparent, #000 24px);
+}
+.more-before.more-after .chip-strip {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+.chip {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.chip span {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.chips > .chip span {
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.chip input:checked + span,
+.chips > .chip input:checked + span {
+  background: var(--range-end);
+  border-color: var(--range-end);
+  color: var(--range-end-text);
+  font-weight: 700;
+}
+.chip input:focus-visible + span {
+  outline: 2px solid var(--link);
+  outline-offset: -4px;
+}
+.date-row {
+  display: flex;
+  gap: 12px;
+}
+.date-row .field {
+  flex: 1;
+  min-width: 0;
+}
+.date-row .text-input {
+  min-width: 0;
+  height: 48px;
+  font-family: inherit;
+  color-scheme: light dark;
+}
+.date-row .next .text-input {
+  border-color: var(--link);
+  box-shadow: 0 0 0 1px var(--link);
+}
+.calendar {
+  padding: 8px 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+}
+.cal-title {
+  flex: 1;
+  padding-left: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.cal-prev svg {
+  transform: scaleX(-1);
+}
+.cal-week,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cal-week span {
+  padding: 2px 0 6px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-dim);
+}
+.cal-day {
+  height: 40px;
+  padding: 0;
+  margin: 1px 0;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.cal-day span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(40px, 100%);
+  height: 40px;
+  margin: 0 auto;
+  border-radius: 50%;
+  line-height: 1.1;
+}
+.cal-day small {
+  font-size: 10px;
+}
+.cal-day:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cal-day.lit {
+  background: var(--range);
+  color: var(--text);
+  font-weight: 700;
+  opacity: 1;
+}
+.cal-day.lit:nth-child(7n + 1) {
+  border-radius: 20px 0 0 20px;
+}
+.cal-day.lit:nth-child(7n) {
+  border-radius: 0 20px 20px 0;
+}
+/* The band starts and ends in the middle of the round first and last day. */
+.cal-day.first {
+  background: linear-gradient(to right, transparent 50%, var(--range) 50%);
+}
+.cal-day.last {
+  background: linear-gradient(to left, transparent 50%, var(--range) 50%);
+}
+.cal-day.first.last,
+.cal-day.first:nth-child(7n),
+.cal-day.last:nth-child(7n + 1) {
+  background: none;
+}
+.cal-day.first span,
+.cal-day.last span {
+  background: var(--range-end);
+  color: var(--range-end-text);
+}
+.cal-day.today span {
+  box-shadow: inset 0 0 0 2px var(--link);
+}
+.cal-day.today.first span,
+.cal-day.today.last span {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--link);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- modal --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  padding: 18px 18px 4px;
+}
+.modal-body {
+  padding: 14px 18px;
+}
+.modal-message {
+  font-size: 16px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px 12px 14px;
+  flex-wrap: wrap;
+}
+.modal-btn {
+  background: transparent;
+  border: none;
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.modal-btn.negative {
+  color: var(--text-dim);
+}
+.modal-btn.neutral {
+  color: var(--danger);
+  margin-right: auto;
+}
+.modal-btn:active {
+  background: var(--surface-2);
+}
+
+/* --- toast --- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(32px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 20px);
+  background: #303c42;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 24px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 200;
+  max-width: 88%;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --- edge glow while a shift is open (views/glow.ts) ---
+   A soft light around the whole rim of the screen. It ignores all input, takes
+   no part in layout, and sits above the page but below dialogs and toasts.
+   Covering the full viewport is deliberate: with viewport-fit=cover that is
+   the physical screen edge, under the notch and the home indicator. */
+.work-glow {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  visibility: hidden; /* once faded out, nothing is drawn or composited at all */
+  transition:
+    opacity 0.4s ease,
+    visibility 0s linear 0.4s;
+}
+.work-glow.on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s;
+}
+
+/* The rim itself: a static alpha mask, so the softness costs nothing per frame
+   (no blur filter, no animated shadow). Eight gradients: a band along each
+   edge that fades out 26px in, and a quarter ring in each 32px corner box that
+   joins the bands with a rounded inside. The corner stays that small so that
+   text near it (the total bar) keeps its contrast. The colour is whatever shows through. */
+.work-glow-ring {
+  --band: rgba(0, 0, 0, 1), rgba(0, 0, 0, 0.78) 3px, rgba(0, 0, 0, 0.38) 9px, rgba(0, 0, 0, 0.11) 17px, transparent 26px;
+  --corner: transparent 6px, rgba(0, 0, 0, 0.11) 15px, rgba(0, 0, 0, 0.38) 23px, rgba(0, 0, 0, 0.78) 29px, rgba(0, 0, 0, 1) 32px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  -webkit-mask-image:
+    radial-gradient(circle at 100% 100%, var(--corner)), radial-gradient(circle at 0 100%, var(--corner)),
+    radial-gradient(circle at 0 0, var(--corner)), radial-gradient(circle at 100% 0, var(--corner)),
+    linear-gradient(to bottom, var(--band)), linear-gradient(to top, var(--band)),
+    linear-gradient(to right, var(--band)), linear-gradient(to left, var(--band));
+  mask-image:
+    radial-gradient(circle at 100% 100%, var(--corner)), radial-gradient(circle at 0 100%, var(--corner)),
+    radial-gradient(circle at 0 0, var(--corner)), radial-gradient(circle at 100% 0, var(--corner)),
+    linear-gradient(to bottom, var(--band)), linear-gradient(to top, var(--band)),
+    linear-gradient(to right, var(--band)), linear-gradient(to left, var(--band));
+  -webkit-mask-size:
+    32px 32px, 32px 32px, 32px 32px, 32px 32px,
+    calc(100% - 64px) 26px, calc(100% - 64px) 26px,
+    26px calc(100% - 64px), 26px calc(100% - 64px);
+  mask-size:
+    32px 32px, 32px 32px, 32px 32px, 32px 32px,
+    calc(100% - 64px) 26px, calc(100% - 64px) 26px,
+    26px calc(100% - 64px), 26px calc(100% - 64px);
+  -webkit-mask-position:
+    left top, right top, right bottom, left bottom,
+    32px 0, 32px 100%,
+    0 32px, 100% 32px;
+  mask-position:
+    left top, right top, right bottom, left bottom,
+    32px 0, 32px 100%,
+    0 32px, 100% 32px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: work-glow-breathe 4.5s ease-in-out infinite alternate;
+}
+/* Fallback when the colour wheel image could not be made: same colours, standing still. */
+.work-glow-ring.flat {
+  background: conic-gradient(from 90deg, #ff2d55, #ff9500, #ffd60a, #32d74b, #00c7ff, #4b6bff, #bf5af2, #ff2d55);
+}
+
+/* The moving colour: a small colour-wheel bitmap, stretched to cover the screen
+   at any angle and slowly turned. Only `transform` and `opacity` are animated. */
+.work-glow-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  /* Exactly the screen diagonal (plus a margin) where the browser can work it out. */
+  width: calc(hypot(100vw, 100vh) * 1.08);
+  height: calc(hypot(100vw, 100vh) * 1.08);
+  max-width: none;
+  transform: translate(-50%, -50%);
+  animation: work-glow-turn 10s linear infinite;
+  will-change: transform;
+}
+@keyframes work-glow-turn {
+  from {
+    transform: translate(-50%, -50%) rotate(0turn);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@keyframes work-glow-breathe {
+  from {
+    opacity: 0.86;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Nothing to animate while resting. */
+.work-glow:not(.on) .work-glow-ring,
+.work-glow:not(.on) .work-glow-spin {
+  animation-play-state: paused;
+}
+/* Reduced motion: the glow is still there, it just holds still. */
+@media (prefers-reduced-motion: reduce) {
+  .work-glow-ring,
+  .work-glow-spin {
+    animation: none;
+  }
+}
